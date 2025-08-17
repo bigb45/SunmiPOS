@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scale WebView</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #f5f5f5;
+      }
+      .container {
+        max-width: 400px;
+        margin: 40px auto;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px #0001;
+        padding: 24px;
+        text-align: center;
+      }
+      #statusBanner {
+        width: 100%;
+        padding: 12px 0;
+        font-weight: bold;
+        color: #fff;
+        background: #b00020; /* stopped by default */
+        border-radius: 8px 8px 0 0;
+        margin-bottom: 20px;
+        transition: background 0.2s;
+      }
+      #weight {
+        font-size: 2.5em;
+        font-weight: bold;
+        margin-bottom: 24px;
+      }
+      .button-row {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 8px;
+      }
+      .btn {
+        flex: 1 1 0;
+        padding: 16px 0;
+        font-size: 1.1em;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s, border 0.2s;
+      }
+      .btn-green {
+        background: #388e3c;
+        color: #fff;
+        border: none;
+      }
+      .btn-green:active {
+        background: #256029;
+      }
+      .btn-red-outline {
+        background: #fff;
+        color: #b00020;
+        border: 2px solid #b00020;
+      }
+      .btn-red-outline:active {
+        background: #fbe9e7;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div id="statusBanner">Stopped</div>
+      <div id="weight">0.000 kg</div>
+      <div class="button-row">
+        <button class="btn btn-green" onclick="startTransmission()">
+          Start Transmission
+        </button>
+        <button class="btn btn-red-outline" onclick="stopTransmission()">
+          Stop Transmission
+        </button>
+      </div>
+    </div>
+    <script>
+      let transmitting = false;
+      // Called by Android to update the weight
+      function updateWeight(weight) {
+        document.getElementById("weight").textContent = weight + " kg";
+      }
+      // Called by the buttons to notify Android
+      function startTransmission() {
+        if (window.AndroidBridge && window.AndroidBridge.startTransmission) {
+          window.AndroidBridge.startTransmission();
+        }
+        transmitting = true;
+        updateStatusBanner();
+      }
+      function stopTransmission() {
+        if (window.AndroidBridge && window.AndroidBridge.stopTransmission) {
+          window.AndroidBridge.stopTransmission();
+        }
+        transmitting = false;
+        updateStatusBanner();
+      }
+      function updateStatusBanner() {
+        const banner = document.getElementById("statusBanner");
+        if (transmitting) {
+          banner.textContent = "Transmitting";
+          banner.style.background = "#388E3C";
+        } else {
+          banner.textContent = "Stopped";
+          banner.style.background = "#B00020";
+        }
+      }
+      // Initialize banner on load
+      updateStatusBanner();
+    </script>
+  </body>
+</html>
