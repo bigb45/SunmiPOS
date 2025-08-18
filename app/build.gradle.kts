@@ -49,5 +49,8 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     implementation(files("libs/scale-service-lib-1.0.3.jar"))
+    implementation("com.sunmi:printerlibrary:1.0.13")
+
+//    implementation(files("libs/externalprinterlibrary2-1.0.13-release.aar"))
 
 }

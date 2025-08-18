@@ -13,6 +13,8 @@ import android.graphics.Color
 import android.view.View
 import android.widget.Toast
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
 
 
 class MainActivity : AppCompatActivity() {
@@ -20,6 +22,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var scaleManager: ScaleManager
     private var isConnected = false
     private var webViewActivity: WebViewActivity? = null
+    private var isPrinterConnected = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,6 +44,14 @@ class MainActivity : AppCompatActivity() {
                 showToast("Please connect to the scale first.")
             }
         }
+        
+        // Register MainActivity for printer status updates
+        WebViewActivitySingleton.registerMainActivity(this)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        WebViewActivitySingleton.unregisterMainActivity(this)
     }
 
     private fun initializeUI() = with(binding) {
@@ -52,6 +63,9 @@ class MainActivity : AppCompatActivity() {
         tareButton.setOnClickListener { onTareClick() }
         zeroButton.setOnClickListener { onZeroClick() }
         setFunctionButtonsEnabled(false)
+        
+        // Initialize status indicators
+        updateStatusIndicators()
     }
 
     private fun setFunctionButtonsEnabled(enabled: Boolean) = with(binding) {
@@ -150,6 +164,34 @@ class MainActivity : AppCompatActivity() {
             if (isError) Color.parseColor("#B00020")
             else Color.parseColor("#388E3C")
         )
+        updateStatusIndicators()
+    }
+
+    private fun updateStatusIndicators() {
+        // Update scale status
+        val scaleStatus = if (isConnected) "Scale connected" else "Scale not connected"
+        val scaleColor = if (isConnected) Color.parseColor("#388E3C") else Color.parseColor("#B00020")
+        
+        // Update printer status
+        val printerStatus = if (isPrinterConnected) "Printer ready" else "Printer disconnected"
+        val printerColor = if (isPrinterConnected) Color.parseColor("#388E3C") else Color.parseColor("#B00020")
+        
+        // Create status text with colored circles
+        val statusText = "● $scaleStatus    ● $printerStatus"
+        binding.statusBar.text = statusText
+        
+        // Create a custom drawable with both colors
+        val drawable = GradientDrawable()
+        drawable.shape = GradientDrawable.RECTANGLE
+        drawable.cornerRadius = 8f
+        drawable.setColor(if (isConnected && isPrinterConnected) Color.parseColor("#388E3C") else Color.parseColor("#B00020"))
+        binding.statusBar.background = drawable
+    }
+
+    // Update printer status from WebViewActivity
+    fun updatePrinterStatus(connected: Boolean) {
+        isPrinterConnected = connected
+        updateStatusIndicators()
     }
 
     private fun showToast(message: String) {
@@ -201,7 +243,13 @@ class MainActivity : AppCompatActivity() {
 // Singleton to allow MainActivity to forward weight to WebViewActivity
 object WebViewActivitySingleton {
     private var activity: WebViewActivity? = null
+    private var mainActivity: MainActivity? = null
+    
     fun register(activity: WebViewActivity) { this.activity = activity }
     fun unregister(activity: WebViewActivity) { if (this.activity == activity) this.activity = null }
     fun updateWeight(weight: String) { activity?.updateWeight(weight) }
+    
+    fun registerMainActivity(mainActivity: MainActivity) { this.mainActivity = mainActivity }
+    fun unregisterMainActivity(mainActivity: MainActivity) { if (this.mainActivity == mainActivity) this.mainActivity = null }
+    fun updatePrinterStatus(connected: Boolean) { mainActivity?.updatePrinterStatus(connected) }
 }

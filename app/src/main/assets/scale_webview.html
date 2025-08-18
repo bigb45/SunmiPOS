@@ -25,7 +25,7 @@
         padding: 12px 0;
         font-weight: bold;
         color: #fff;
-        background: #b00020; /* stopped by default */
+        background: #388e3c; /* Always active by default */
         border-radius: 8px 8px 0 0;
         margin-bottom: 20px;
         transition: background 0.2s;
@@ -66,54 +66,71 @@
       .btn-red-outline:active {
         background: #fbe9e7;
       }
+      .weight-field {
+        width: 100%;
+        padding: 16px;
+        font-size: 1.2em;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: center;
+        background: #f9f9f9;
+      }
     </style>
   </head>
   <body>
     <div class="container">
-      <div id="statusBanner">Stopped</div>
+      <div id="statusBanner">Active</div>
       <div id="weight">0.000 kg</div>
+
+      <!-- Weight display field (placeholder - replace id as needed) -->
+      <input
+        type="text"
+        id="weightDisplayField"
+        class="weight-field"
+        value="0.000 kg"
+        readonly
+        placeholder="Weight will appear here"
+      />
+
       <div class="button-row">
-        <button class="btn btn-green" onclick="startTransmission()">
-          Start Transmission
-        </button>
-        <button class="btn btn-red-outline" onclick="stopTransmission()">
-          Stop Transmission
+        <button class="btn btn-green" onclick="getWeight()">Get Weight</button>
+        <button class="btn btn-red-outline" onclick="printWeight()">
+          Print
         </button>
       </div>
     </div>
     <script>
-      let transmitting = false;
+      let currentWeight = "0.000";
+
       // Called by Android to update the weight
       function updateWeight(weight) {
         document.getElementById("weight").textContent = weight + " kg";
+        document.getElementById("weightDisplayField").value = weight + " kg";
+        currentWeight = weight;
       }
-      // Called by the buttons to notify Android
-      function startTransmission() {
-        if (window.AndroidBridge && window.AndroidBridge.startTransmission) {
-          window.AndroidBridge.startTransmission();
-        }
-        transmitting = true;
-        updateStatusBanner();
-      }
-      function stopTransmission() {
-        if (window.AndroidBridge && window.AndroidBridge.stopTransmission) {
-          window.AndroidBridge.stopTransmission();
-        }
-        transmitting = false;
-        updateStatusBanner();
-      }
-      function updateStatusBanner() {
-        const banner = document.getElementById("statusBanner");
-        if (transmitting) {
-          banner.textContent = "Transmitting";
-          banner.style.background = "#388E3C";
+
+      // Get weight from Android app
+      function getWeight() {
+        if (window.AndroidBridge && window.AndroidBridge.getWeight) {
+          const weight = window.AndroidBridge.getWeight();
+          updateWeight(weight);
         } else {
-          banner.textContent = "Stopped";
-          banner.style.background = "#B00020";
+          alert("Android bridge not available");
         }
       }
+
+      // Print weight using Android printer
+      function printWeight() {
+        if (window.AndroidBridge && window.AndroidBridge.printWeight) {
+          window.AndroidBridge.printWeight(currentWeight);
+        } else {
+          alert("Android bridge not available");
+        }
+      }
+
       // Initialize banner on load
-      updateStatusBanner();
+      document.getElementById("statusBanner").textContent = "Active";
     </script>
   </body>
 </html>
