@@ -111,6 +111,7 @@ class WebViewActivity : AppCompatActivity() {
             val printText = "The weight on the scale is $weight KG\n\n"
             mSunmiPrinterService!!.printText(printText, null)
             mSunmiPrinterService!!.lineWrap(3, null)
+            mSunmiPrinterService!!.cutPaper(null)
             runOnUiThread {
                 Toast.makeText(this, "Printing weight: $weight", Toast.LENGTH_SHORT).show()
             }
